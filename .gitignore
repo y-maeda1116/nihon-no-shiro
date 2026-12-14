@@ -31,3 +31,5 @@ coverage/
 
 # Vitest (attachments / reports)
 .vitest/
+test-results/
+playwright-report/
