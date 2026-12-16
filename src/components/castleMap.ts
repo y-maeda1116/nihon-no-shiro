@@ -49,7 +49,12 @@ export function createCastleMap(
 
   const markerLayer = L.layerGroup().addTo(map);
 
+  // 遅延読み込み直後の最初の表示範囲合わせは、ズームの動きを付けずに即座に反映する
+  let firstUpdate = true;
+
   function update(castles: readonly Castle[]): void {
+    const animate = !firstUpdate;
+    firstUpdate = false;
     markerLayer.clearLayers();
     for (const castle of castles) {
       L.marker([castle.coordinates.lat, castle.coordinates.lng], {
@@ -63,16 +68,17 @@ export function createCastleMap(
     }
 
     if (castles.length === 0) {
-      map.setView(JAPAN_CENTER, JAPAN_ZOOM);
+      map.setView(JAPAN_CENTER, JAPAN_ZOOM, { animate });
       return;
     }
     if (castles.length === 1) {
       const { lat, lng } = castles[0]!.coordinates;
-      map.setView([lat, lng], SINGLE_MARKER_ZOOM);
+      map.setView([lat, lng], SINGLE_MARKER_ZOOM, { animate });
       return;
     }
     map.fitBounds(L.latLngBounds(castles.map((c) => [c.coordinates.lat, c.coordinates.lng])), {
       padding: [FIT_PADDING_PX, FIT_PADDING_PX],
+      animate,
     });
   }
 

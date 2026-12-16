@@ -3,11 +3,17 @@ import { castlePhoto, type CastlePhoto } from "../data/castlePhotos";
 import { el } from "../utils/dom";
 import { castleThumbnail } from "../utils/placeholder";
 
+/** Wikimedia のサムネイル URL（960px）から 500px 版の URL を作る（標準サイズのみ許可される） */
+export function smallThumbUrl(thumbUrl: string): string {
+  return thumbUrl.replace(/\/960px-/, "/500px-");
+}
+
 /** お城カード（li 要素）を生成する。クリックで詳細モーダルを開く。 */
 export function renderCastleCard(
   castle: Castle,
   onSelect: (castle: Castle) => void,
-  photo: CastlePhoto | undefined = castlePhoto(castle.id)
+  photo: CastlePhoto | undefined = castlePhoto(castle.id),
+  priority = false
 ): HTMLElement {
   const typeBadge = el("span", {
     className: "rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-700",
@@ -28,7 +34,18 @@ export function renderCastleCard(
     attributes: {
       src: photo?.thumbUrl ?? castleThumbnail(castle),
       alt: photo ? `${castle.name}の写真` : `${castle.name}の外観イメージ`,
-      loading: "lazy",
+      loading: priority ? "eager" : "lazy",
+      decoding: "async",
+      // 画面外の写真は遅らせ、先頭の数枚だけ優先して取得する
+      ...(priority ? { fetchpriority: "high" } : {}),
+      ...(photo
+        ? {
+            srcset: `${smallThumbUrl(photo.thumbUrl)} 500w, ${photo.thumbUrl} 960w`,
+            sizes: "(min-width: 1024px) 320px, (min-width: 640px) 45vw, 100vw",
+            // Cookie を送受信させない（Wikimedia の第三者 Cookie 対策）
+            crossorigin: "anonymous",
+          }
+        : {}),
     },
   });
 
@@ -69,5 +86,6 @@ export function renderCastleCard(
   });
   button.addEventListener("click", () => onSelect(castle));
 
-  return el("li", { children: [button] });
+  // 画面外のカードは描画を後回しにする（100 件ぶんのスタイル計算・レイアウトを減らす）
+  return el("li", { className: "castle-card-item", children: [button] });
 }

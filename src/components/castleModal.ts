@@ -32,6 +32,8 @@ export function openCastleModal(
     attributes: {
       src: photo?.thumbUrl ?? castleThumbnail(castle),
       alt: photo ? `${castle.name}の写真` : `${castle.name}の外観イメージ`,
+      // Cookie を送受信させない（Wikimedia の第三者 Cookie 対策）
+      ...(photo ? { crossorigin: "anonymous" } : {}),
     },
   });
 

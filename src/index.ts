@@ -4,7 +4,7 @@ import { createCastleModal, openCastleModal } from "./components/castleModal";
 import { renderCastleCard } from "./components/castleCard";
 import { renderHeader } from "./components/header";
 import { renderSearchFilter } from "./components/searchFilter";
-import { createCastleMap } from "./components/castleMap";
+import type { CastleMap } from "./components/castleMap";
 import {
   INITIAL_FILTER_STATE,
   type FilterState,
@@ -13,6 +13,9 @@ import {
 } from "./utils/filter";
 import { el } from "./utils/dom";
 import type { Castle } from "./types";
+
+/** 最初から読み込む（遅延させない）カードの枚数 */
+const PRIORITY_CARDS = 3;
 
 const castles = castlesData as readonly Castle[];
 
@@ -48,7 +51,20 @@ headerElement.replaceChildren(renderHeader(castles.length));
 let state: FilterState = INITIAL_FILTER_STATE;
 let mapView = false;
 
-const castleMap = createCastleMap(mapMount, (selected: Castle) => openCastleModal(modal, selected));
+// 地図（Leaflet）は重いので、初めて「地図」を開いたときに読み込む
+let castleMap: CastleMap | undefined;
+let castleMapLoading: Promise<CastleMap> | undefined;
+
+function loadCastleMap(container: HTMLElement): Promise<CastleMap> {
+  castleMapLoading ??= import("./components/castleMap").then(({ createCastleMap }) => {
+    const created = createCastleMap(container, (selected: Castle) =>
+      openCastleModal(modal, selected)
+    );
+    castleMap = created;
+    return created;
+  });
+  return castleMapLoading;
+}
 
 function setViewButtons(): void {
   viewListButton!.setAttribute("aria-selected", String(!mapView));
@@ -70,11 +86,16 @@ function renderResults(): void {
   emptyMessage!.classList.toggle("hidden", results.length > 0);
   mapEmptyMessage!.classList.toggle("hidden", results.length > 0);
   gridMount!.replaceChildren(
-    ...results.map((castle) =>
-      renderCastleCard(castle, (selected: Castle) => openCastleModal(modal, selected))
+    ...results.map((castle, index) =>
+      renderCastleCard(
+        castle,
+        (selected: Castle) => openCastleModal(modal, selected),
+        undefined,
+        index < PRIORITY_CARDS
+      )
     )
   );
-  castleMap.update(results);
+  castleMap?.update(results);
 }
 
 function setMapView(enabled: boolean): void {
@@ -85,8 +106,12 @@ function setMapView(enabled: boolean): void {
   setViewButtons();
   if (mapView) {
     emptyMessage!.classList.add("hidden");
-    castleMap.invalidate();
-    castleMap.update(filterCastles(castles, state));
+    void loadCastleMap(mapMount!).then((loaded) => {
+      // 読み込み中に一覧へ戻された場合は、次に開くときに描画する
+      if (!mapView) return;
+      loaded.invalidate();
+      loaded.update(filterCastles(castles, state));
+    });
   } else {
     // 空メッセージの表示は結果件数に従う（地図では常に非表示）
     emptyMessage!.classList.toggle("hidden", filterCastles(castles, state).length > 0);
@@ -100,8 +125,12 @@ filterMount.replaceChildren(
   renderSearchFilter(extractPrefectures(castles), INITIAL_FILTER_STATE, (next) => {
     state = next;
     renderResults();
+    // 初回描画が済んだので、フッターを押し下げないための仮の高さを外す
+    gridMount.classList.remove("min-h-[200vh]");
   })
 );
 
 gridMount.replaceChildren(el("li", { className: "text-sm text-stone-400", text: "読み込み中…" }));
 renderResults();
+// 初回描画が済んだので、フッターを押し下げないための仮の高さを外す
+gridMount.classList.remove("min-h-[200vh]");
