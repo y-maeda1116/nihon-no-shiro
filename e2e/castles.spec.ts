@@ -31,6 +31,9 @@ function expected(f: { keyword?: string; prefecture?: string; type?: string }): 
 }
 
 const cards = (page: Page) => page.locator("#castle-grid > li button");
+/** 城名（カード内の見出し）が完全一致するカード。アクセシブルネームはカードの中身から決まるので名前では引けない */
+const cardByName = (page: Page, name: string) =>
+  cards(page).filter({ has: page.locator("span.font-bold", { hasText: new RegExp(`^${name}$`) }) });
 const count = (page: Page) => page.locator("#result-count");
 const keyword = (page: Page) => page.getByLabel("キーワード検索");
 const markers = (page: Page) => page.locator("#castle-map .leaflet-marker-icon");
@@ -55,12 +58,12 @@ test("100 城が一覧に出る", async ({ page }) => {
 test("キーワード検索: 城名・カタカナの読み・城主で探せる", async ({ page }) => {
   await keyword(page).fill("姫路");
   await expect(cards(page)).toHaveCount(expected({ keyword: "姫路" }).length);
-  await expect(cards(page).first()).toHaveAccessibleName("姫路城の詳細を表示");
+  await expect(cards(page).first()).toHaveAccessibleName(/姫路城/);
 
   // カタカナで入れても、ひらがなの読みに当たる
   await keyword(page).fill("マツモト");
   await expect(cards(page)).toHaveCount(1);
-  await expect(cards(page).first()).toHaveAccessibleName("松本城の詳細を表示");
+  await expect(cards(page).first()).toHaveAccessibleName(/松本城/);
 
   const lord = "徳川";
   const n = expected({ keyword: lord }).length;
@@ -98,7 +101,7 @@ test("カードから詳細を開き、写真のクレジットが出る。閉�
   page,
 }) => {
   const himeji = castles.find((c) => c.id === "himeji")!;
-  await page.getByRole("button", { name: "姫路城の詳細を表示", exact: true }).click();
+  await cardByName(page, "姫路城").click();
   const dialog = page.locator("dialog[open]");
   await expect(dialog.locator("h2")).toHaveText("姫路城");
   await expect(dialog).toContainText(himeji.builtYearLabel);
@@ -117,7 +120,7 @@ test("カードから詳細を開き、写真のクレジットが出る。閉�
   await dialog.getByRole("button", { name: "閉じる" }).click();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "松本城の詳細を表示", exact: true }).click();
+  await cardByName(page, "松本城").click();
   await expect(page.locator("dialog[open] h2")).toHaveText("松本城");
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -130,7 +133,7 @@ test("写真のない城は、外観イメージの代わりの画像が出て�
     await expect(page.getByRole("img", { name: `${c.name}の外観イメージ` })).toHaveCount(1);
   }
   // 「福山城」は松前城の別名でもあるので、カードは名前で完全一致させる
-  await page.getByRole("button", { name: "福山城の詳細を表示", exact: true }).click();
+  await cardByName(page, "福山城").click();
   await expect(page.locator("dialog[open]")).not.toContainText("写真:");
 });
 

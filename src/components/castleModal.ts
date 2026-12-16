@@ -40,7 +40,7 @@ export function openCastleModal(
   // ライセンス上の表示義務を満たすクレジット（写真がある城のみ）
   const photoCredit = photo
     ? el("p", {
-        className: "text-[11px] text-stone-400",
+        className: "text-[11px] text-stone-500",
         children: [
           `写真: ${photo.author} / ${photo.license}（`,
           el("a", {
