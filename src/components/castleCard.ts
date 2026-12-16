@@ -81,7 +81,8 @@ export function renderCastleCard(
 
   const button = el("button", {
     className: "block w-full cursor-pointer text-left",
-    attributes: { type: "button", "aria-label": `${castle.name}の詳細を表示` },
+    // aria-label は付けない（見えている文字を含まない名前は WCAG 2.5.3 に反する。名前はカードの中身から決まる）
+    attributes: { type: "button" },
     children: [card],
   });
   button.addEventListener("click", () => onSelect(castle));

@@ -9,6 +9,8 @@
     />
     <title>日本のお城ガイド</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- 先頭の城の写真（LCP）の接続を早めに始める -->
+    <link rel="preconnect" href="https://thumb.wikimedia.org" crossorigin />
     <script type="module" src="/src/index.ts"></script>
   </head>
   <body class="bg-stone-100 text-stone-900 antialiased">
@@ -58,7 +60,7 @@
             地図
           </button>
         </div>
-        <section id="result-count" class="text-sm text-stone-500" aria-live="polite"></section>
+        <section id="result-count" class="text-sm text-stone-600" aria-live="polite"></section>
       </div>
       <!-- 初回描画までフッターが画面内に出て押し下げられないよう、最初だけ高さを確保する（src/index.ts で外す） -->
       <ul
@@ -70,18 +72,18 @@
         class="mt-3 hidden h-[420px] w-full rounded-xl border border-stone-300 sm:h-[560px]"
         aria-label="日本地図上のお城の位置"
       ></div>
-      <p id="empty-message" class="mt-12 hidden text-center text-stone-500" role="status">
+      <p id="empty-message" class="mt-12 hidden text-center text-stone-600" role="status">
         条件に一致するお城が見つかりませんでした。
       </p>
       <p
         id="map-empty-message"
-        class="mt-8 hidden text-center text-sm text-stone-500"
+        class="mt-8 hidden text-center text-sm text-stone-600"
         role="status"
       >
         条件に一致するお城が地図上にありません。
       </p>
     </main>
-    <footer class="border-t border-stone-200 bg-white py-6 text-center text-xs text-stone-400">
+    <footer class="border-t border-stone-200 bg-white py-6 text-center text-xs text-stone-600">
       <p>データは代表的な情報を掲載。城の分類・年代には諸説あります。</p>
       <p class="mt-1">
         城の写真は
@@ -89,7 +91,7 @@
           href="https://commons.wikimedia.org/"
           target="_blank"
           rel="noopener noreferrer"
-          class="underline hover:text-stone-600"
+          class="underline hover:text-stone-900"
           >Wikimedia Commons</a
         >
         から提供（CC
