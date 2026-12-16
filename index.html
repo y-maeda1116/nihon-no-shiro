@@ -12,9 +12,28 @@
     <script type="module" src="/src/index.ts"></script>
   </head>
   <body class="bg-stone-100 text-stone-900 antialiased">
-    <header class="bg-gradient-to-br from-stone-800 to-stone-700"></header>
+    <header class="bg-gradient-to-br from-stone-800 to-stone-700">
+      <!-- JS 描画前から同じ高さを確保する静的な骨組み（src/components/header.ts と同じ構成） -->
+      <div class="mx-auto max-w-5xl px-4 py-10 sm:py-14">
+        <h1 class="text-3xl font-bold tracking-wide text-stone-50 sm:text-4xl">
+          🏯 日本のお城ガイド
+        </h1>
+        <p class="mt-2 text-sm text-stone-200 sm:text-base">
+          現存12天守を中心とした日本の名城を一覧・検索できます。
+        </p>
+        <p
+          class="mt-3 inline-block rounded-full bg-stone-50/15 px-3 py-1 text-xs font-medium text-stone-100"
+        >
+          掲載城数: 100城
+        </p>
+      </div>
+    </header>
     <main class="mx-auto max-w-5xl px-4 pb-16">
-      <section id="search-filter" class="-mt-6 relative z-10"></section>
+      <!-- JS 描画前に検索フォームの高さを確保する（モバイル 232px・sm 以上 136px） -->
+      <section
+        id="search-filter"
+        class="-mt-6 relative z-10 min-h-[232px] sm:min-h-[136px]"
+      ></section>
       <div class="mt-4 flex items-center justify-between gap-4">
         <div
           id="view-toggle"
@@ -41,7 +60,11 @@
         </div>
         <section id="result-count" class="text-sm text-stone-500" aria-live="polite"></section>
       </div>
-      <ul id="castle-grid" class="mt-3 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></ul>
+      <!-- 初回描画までフッターが画面内に出て押し下げられないよう、最初だけ高さを確保する（src/index.ts で外す） -->
+      <ul
+        id="castle-grid"
+        class="mt-3 grid min-h-[200vh] grid-cols-1 content-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      ></ul>
       <div
         id="castle-map"
         class="mt-3 hidden h-[420px] w-full rounded-xl border border-stone-300 sm:h-[560px]"

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* 画面外のカードは描画を後回しにする（高さは表示後に記憶される） */
+.castle-card-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
 /* 詳細モーダル（<dialog>）のスタイル */
 .castle-modal {
   border: none;
