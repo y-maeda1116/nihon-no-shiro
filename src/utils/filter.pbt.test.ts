@@ -1,7 +1,7 @@
 // プロパティベーステスト（fast-check）。
 // 検索の正規化（カタカナ→ひらがな、大小文字、前後の空白）と絞り込みについて、
 // 別途の検証で確かめた性質を実装に当てる。normalize は非公開なので filterCastles を通して確かめる。
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { FILTER_ALL } from "../config";
 import type { Castle, CastleType } from "../types";
